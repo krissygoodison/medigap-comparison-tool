@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medigap Plan Comparison Tool</title>
+<meta name="description" content="Compare estimated annual costs for Medigap Plans G, High-Deductible G, and N.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16293A; --blue:#1F5493; --teal:#2A9E8F; --tealdk:#1C7568;
+    --paper:#EFF3F7; --card:#FFFFFF; --line:#D5DEE6; --muted:#5A6B7C;
+    --serif:"Newsreader",Georgia,"Times New Roman",serif;
+    --sans:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;padding:28px 20px 60px}
+  .wrap{max-width:1120px;margin:0 auto}
+
+  .brand{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;
+    padding-bottom:12px;border-bottom:2px solid var(--teal)}
+  .brand .eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+    font-weight:700;padding-bottom:4px}
+  .brand .logo{height:46px;width:auto;flex:0 0 auto;display:block}
+  @media (max-width:620px){
+    .brand{align-items:center}
+    .brand .logo{height:34px}
+    .brand .eyebrow{font-size:10.5px;letter-spacing:.12em}
+  }
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,4.4vw,46px);line-height:1.12;margin:26px 0 10px;letter-spacing:-.01em}
+  .dek{font-size:19px;color:var(--muted);max-width:62ch;margin:0}
+
+  .prem{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0 6px}
+  .pcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .pcard label{display:block;font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:8px}
+  .field{display:flex;align-items:center;gap:6px;border-bottom:2px solid var(--line);padding-bottom:4px;transition:border-color .18s}
+  .field:focus-within{border-color:var(--teal)}
+  .field i{font-style:normal;font-size:22px;color:var(--muted);font-family:var(--serif)}
+  .field input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:var(--sans);
+    font-size:26px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;padding:2px 0}
+  .field input::placeholder{font-weight:400;font-size:18px;color:#9FAEBC}
+  .pcard small{display:block;margin-top:7px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-height:17px}
+  .hint{font-size:14px;color:var(--muted);margin:10px 0 0}
+
+  h2.sec{font-family:var(--serif);font-weight:600;font-size:25px;margin:42px 0 6px}
+  .lede{color:var(--muted);margin:0 0 16px;max-width:74ch}
+
+  .dials{display:grid;grid-template-columns:1fr 1fr auto;gap:22px;align-items:end;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 22px}
+  .dial label{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}
+  .dial .val{font-family:var(--serif);font-size:23px;font-weight:600;margin-bottom:4px}
+  .dial input[type=range]{width:100%;accent-color:var(--teal);height:22px;cursor:pointer}
+  .dial input[type=range]:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+  .chk{display:flex;align-items:center;gap:9px;font-size:15.5px;font-weight:600;white-space:nowrap;padding-bottom:6px;cursor:pointer}
+  .chk input{width:19px;height:19px;accent-color:var(--blue);cursor:pointer}
+
+  .legend{display:flex;gap:22px;flex-wrap:wrap;align-items:center;margin:22px 0 4px;font-size:14.5px;color:var(--muted)}
+  .legend span{display:flex;align-items:center;gap:8px}
+  .reset{margin-left:auto;border:1px solid var(--line);background:var(--card);color:var(--blue);
+    font-family:var(--sans);font-size:14px;font-weight:700;padding:7px 15px;border-radius:999px;cursor:pointer;transition:.16s}
+  .reset:hover{border-color:var(--teal);color:var(--tealdk)}
+  .reset:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+  .sw{width:15px;height:15px;border-radius:3px;display:inline-block}
+  .sw.p{background:var(--blue)} .sw.c{background:var(--teal)}
+
+  .meter{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 24px 20px}
+  .row{display:grid;grid-template-columns:200px 1fr 118px;gap:18px;align-items:center;padding:18px 0;border-top:1px solid #E7EDF2}
+  .row:first-of-type{border-top:0}
+  .rname{font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.2}
+  .rname em{display:block;font-style:normal;font-family:var(--sans);font-size:13px;font-weight:600;
+    letter-spacing:.05em;color:var(--muted);margin-top:4px;text-transform:none;letter-spacing:0}
+  .track{position:relative;height:34px;background:#EDF2F6;border-radius:4px;overflow:hidden}
+  .seg{position:absolute;top:0;height:34px;transition:width .45s cubic-bezier(.22,.8,.3,1),left .45s cubic-bezier(.22,.8,.3,1);
+    display:flex;align-items:center;overflow:hidden}
+  .seg.p{left:0;background:var(--blue)} .seg.c{background:var(--teal)}
+  .seg span{font-size:12.5px;font-weight:700;color:#fff;padding-left:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .sum{text-align:right;font-family:var(--serif);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+  .sum em{display:block;font-style:normal;font-family:var(--sans);font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.04em}
+  .breakdown{grid-column:2/4;margin-top:-8px;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+  .tcard{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:10px;padding:18px 20px}
+  .tcard h3{font-family:var(--serif);font-size:19px;font-weight:600;margin:0 0 8px}
+  .tcard p{margin:0;font-size:15.5px;color:#33465A}
+
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th,td{padding:12px 15px;text-align:left;font-size:15.5px;vertical-align:top;border-top:1px solid #E7EDF2}
+  thead th{background:var(--blue);color:#fff;font-size:13px;letter-spacing:.07em;text-transform:uppercase;border:0}
+  thead th:first-child{width:31%}
+  tbody th{font-weight:700;background:#F5F8FA;font-size:15px}
+  td.yes{color:var(--tealdk);font-weight:600}
+  td.part{color:var(--blue);font-weight:600}
+  td.own{color:#33465A;font-weight:600}
+  tr.key th,tr.key td{background:#EEF6F4;font-weight:700}
+
+  .note{background:#EAF1FA;border-left:5px solid var(--blue);border-radius:10px;padding:17px 20px;margin-top:26px}
+  .note h3{font-family:var(--serif);font-size:19px;font-weight:600;margin:0 0 6px;color:var(--blue)}
+  .note p{margin:0;font-size:15.5px;color:#2C3E52}
+
+  footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted);max-width:82ch}
+
+  @media (max-width:880px){
+    .prem,.three,.dials{grid-template-columns:1fr}
+    .row{grid-template-columns:1fr;gap:8px}
+    .sum{text-align:left}
+    .breakdown{grid-column:1}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="brand">
+    <span class="eyebrow">Medicare Supplement &middot; 2026 &middot; Florida</span>
+    <img class="logo" src="data:image/png;base64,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" alt="Core Insurance Solutions">
+  </div>
+
+  <h1>What actually differs<br>between the three plans</h1>
+  <p class="dek">Medicare Supplement benefits are set by federal law, so Plan G is Plan G no matter who sells it. What changes is the premium, and how much you pay at the time you get care.</p>
+
+  <div class="prem">
+    <div class="pcard"><label for="pg">Plan G &mdash; monthly premium</label>
+      <div class="field"><i>$</i><input id="pg" type="number" min="0" step="0.01" placeholder="not quoted yet" inputmode="decimal"></div>
+      <small id="pgy"></small></div>
+    <div class="pcard"><label for="ph">High-Deductible G &mdash; monthly</label>
+      <div class="field"><i>$</i><input id="ph" type="number" min="0" step="0.01" placeholder="not quoted yet" inputmode="decimal"></div>
+      <small id="phy"></small></div>
+    <div class="pcard"><label for="pn">Plan N &mdash; monthly premium</label>
+      <div class="field"><i>$</i><input id="pn" type="number" min="0" step="0.01" placeholder="not quoted yet" inputmode="decimal"></div>
+      <small id="pny"></small></div>
+  </div>
+  <p class="hint">Enter the quoted premiums and the bars below will fill in.</p>
+
+  <h2 class="sec">A year of care</h2>
+  <p class="lede">Set these to match how you expect to use care in a year. Plan N charges a copay for each office visit, which is the main point of difference among the three plans.</p>
+
+  <div class="dials">
+    <div class="dial">
+      <label for="ov">Doctor visits a year</label>
+      <div class="val" id="ovv">8</div>
+      <input id="ov" type="range" min="0" max="30" value="8">
+    </div>
+    <div class="dial">
+      <label for="er">Emergency room trips</label>
+      <div class="val" id="erv">1</div>
+      <input id="er" type="range" min="0" max="4" value="1">
+    </div>
+    <label class="chk"><input id="hosp" type="checkbox"> One hospital stay</label>
+  </div>
+
+  <div class="legend">
+    <span><i class="sw p"></i> Premium &mdash; you pay it every month either way</span>
+    <span><i class="sw c"></i> Care &mdash; what this year would cost you using the plan</span>
+    <button id="reset" class="reset" type="button">Start over</button>
+  </div>
+
+  <div class="meter">
+    <div class="row">
+      <div class="rname">Plan G<em>You pay the $283 Part B deductible</em></div>
+      <div class="track"><div class="seg p" id="pgP"><span id="pgPt"></span></div><div class="seg c" id="pgC"><span id="pgCt"></span></div></div>
+      <div class="sum" id="pgS">&mdash;<em>for the year</em></div>
+      <div class="breakdown" id="pgB"></div>
+    </div>
+    <div class="row">
+      <div class="rname">High-Deductible G<em>Same benefits after you pay $2,950</em></div>
+      <div class="track"><div class="seg p" id="phP"><span id="phPt"></span></div><div class="seg c" id="phC"><span id="phCt"></span></div></div>
+      <div class="sum" id="phS">&mdash;<em>for the year</em></div>
+      <div class="breakdown" id="phB"></div>
+    </div>
+    <div class="row">
+      <div class="rname">Plan N<em>A copay at each office and ER visit</em></div>
+      <div class="track"><div class="seg p" id="pnP"><span id="pnPt"></span></div><div class="seg c" id="pnC"><span id="pnCt"></span></div></div>
+      <div class="sum" id="pnS">&mdash;<em>for the year</em></div>
+      <div class="breakdown" id="pnB"></div>
+    </div>
+  </div>
+
+  <h2 class="sec">Line by line</h2>
+  <p class="lede">Every company must sell these same standardized benefits. None of the items below change based on which carrier you select.</p>
+  <table>
+    <thead><tr><th>What it covers</th><th>Plan G</th><th>High-Deductible G</th><th>Plan N</th></tr></thead>
+    <tbody>
+      <tr><th>Part A hospital deductible ($1,736 per stay)</th><td class="yes">Paid in full</td><td class="part">Paid once you meet $2,950</td><td class="yes">Paid in full</td></tr>
+      <tr><th>Part A coinsurance + 365 extra hospital days</th><td class="yes">Paid in full</td><td class="part">After the $2,950</td><td class="yes">Paid in full</td></tr>
+      <tr><th>Part B coinsurance (the 20%)</th><td class="yes">Paid in full</td><td class="part">After the $2,950</td><td class="part">Paid, minus the visit copays below</td></tr>
+      <tr class="key"><th>Doctor office visit</th><td class="yes">No copay</td><td class="yes">No copay once you meet $2,950</td><td class="own">Up to $20 each visit &mdash; not on preventive visits Medicare pays in full</td></tr>
+      <tr class="key"><th>Emergency room visit</th><td class="yes">No copay</td><td class="yes">No copay once you meet $2,950</td><td class="own">Up to $50, waived if you're admitted</td></tr>
+      <tr><th>Part B deductible ($283 a year)</th><td class="own">You pay it</td><td class="own">You pay it &mdash; it counts toward the $2,950</td><td class="own">You pay it</td></tr>
+      <tr><th>Skilled nursing coinsurance (days 21&ndash;100)</th><td class="yes">Paid in full</td><td class="part">After the $2,950</td><td class="yes">Paid in full</td></tr>
+      <tr><th>Hospice coinsurance</th><td class="yes">Paid in full</td><td class="part">After the $2,950</td><td class="yes">Paid in full</td></tr>
+      <tr><th>First three pints of blood</th><td class="yes">Paid in full</td><td class="part">After the $2,950</td><td class="yes">Paid in full</td></tr>
+      <tr><th>Part B excess charges</th><td class="yes">Covered</td><td class="part">After the $2,950</td><td class="own">Not covered &mdash; uncommon in practice</td></tr>
+      <tr><th>Emergency care outside the U.S.</th><td class="part">80% after $250, $50,000 lifetime</td><td class="part">Same, after the $2,950</td><td class="part">80% after $250, $50,000 lifetime</td></tr>
+      <tr><th>Choice of doctors</th><td class="yes">Any provider in the country who accepts Medicare</td><td class="yes">Same</td><td class="yes">Same</td></tr>
+      <tr><th>Prescription drugs</th><td class="own">Not included</td><td class="own">Not included</td><td class="own">Not included</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec">Three things decide this</h2>
+  <div class="three">
+    <div class="tcard"><h3>Plan N's visit copays</h3><p>Plan N charges up to $20 for an office visit and up to $50 for an emergency room visit, waived if you are admitted. Plan G charges neither. High-Deductible G has no copays either, but until you reach the $2,950 you are paying Medicare's 20% for those same visits. Set the sliders above to the number of visits you expect in a year.</p></div>
+    <div class="tcard"><h3>What each plan leaves you to pay</h3><p>Plan G leaves you the $283 Part B deductible each year &mdash; and for Medicare-covered care received in the U.S., no other cost sharing applies. High-Deductible G pays exactly what Plan G pays, but only after you've paid $2,950 of Medicare-covered costs yourself. Plan N leaves you that same $283, plus up to $20 per office visit, up to $50 per ER visit, and any Part B excess charges.</p></div>
+    <div class="tcard"><h3>Provider access is the same on all three</h3><p>A standard Medicare Supplement policy has no provider network and requires no referral to see a specialist. Any doctor or hospital in the country that accepts Medicare accepts all three on the same terms. Medicare itself still determines what it covers, and a limited set of services requires approval before they are performed, which applies the same way on all three. A Medicare SELECT policy is the exception, since it carries hospital network requirements.</p></div>
+  </div>
+
+  <div class="note">
+    <h3>None of these three cover your prescriptions</h3>
+    <p>All three pair with a separate Part D drug plan you choose yourself. There's a yearly cap on what you pay out of pocket for covered drugs, but anything the plan doesn't cover sits outside that cap. That makes your drug list worth checking before the premium.</p>
+  </div>
+
+  <footer>
+    Illustration only, for discussion. Benefits shown are the federally standardized Medicare Supplement benefits for people newly eligible on or after January 1, 2020. 2026 figures: Part B deductible $283, Part A hospital deductible $1,736 per benefit period, high-deductible Plan G deductible $2,950 (CMS). Plan G and Plan N care figures are exact. The High-Deductible G figure uses rough coinsurance averages &mdash; about $30 per office visit and $100 per ER trip &mdash; because your actual 20% depends on what Medicare approves for each service. Plan N's copay applies to office and ER visits, not to preventive services Medicare covers in full, and the model does not include Part B excess charges. No figure shown here is a quote or a prediction of your costs. Premiums, underwriting, and rate increases vary by company, and a Medicare SELECT policy can carry network rules. The outline of coverage and the policy control the actual benefits. Not affiliated with or endorsed by the U.S. government or the federal Medicare program.
+  </footer>
+</div>
+
+<script>
+(function(){
+  var PARTB=283, HDCAP=2950, PARTA=1736, CO_VISIT=30, CO_ER=100, N_VISIT=20, N_ER=50;
+  var $=function(id){return document.getElementById(id);};
+  var money=function(n){return "$"+Math.round(n).toLocaleString("en-US");};
+  function prem(id){var v=parseFloat($(id).value);return (isFinite(v)&&v>0)?v:0;}
+
+  function paint(){
+    var ov=+$("ov").value, er=+$("er").value, hosp=$("hosp").checked;
+    $("ovv").textContent=ov; $("erv").textContent=er;
+
+    // Plan N: the ER copay is waived on admission, so one trip carries no copay if there is a stay
+    var erPaid = hosp ? Math.max(0, er-1) : er;
+    // The Part B deductible is only owed if Part B services are actually used
+    var pb = (ov>0 || er>0 || hosp) ? PARTB : 0;
+
+    var care={
+      pg: pb,
+      ph: Math.min(HDCAP, pb + CO_VISIT*ov + CO_ER*er + (hosp?PARTA:0)),
+      pn: pb + N_VISIT*ov + N_ER*erPaid
+    };
+    var yr={pg:prem("pg")*12, ph:prem("ph")*12, pn:prem("pn")*12};
+
+    ["pg","ph","pn"].forEach(function(k){
+      $(k+"y").textContent = yr[k] ? money(yr[k])+" a year in premium" : "";
+    });
+
+    var max=Math.max(yr.pg+care.pg, yr.ph+care.ph, yr.pn+care.pn, 1);
+
+    var notes={
+      pg: pb ? "The $283 Part B deductible, and no other cost sharing." : "No cost sharing \u2014 no care used this year.",
+      ph: !pb ? "No cost sharing \u2014 no care used this year."
+          : (care.ph>=HDCAP ? "You would reach the full $2,950 deductible this year, after which the plan pays the remaining Medicare cost sharing."
+            : "$283 deductible plus about "+money(care.ph-pb)+" of Medicare cost sharing, toward the $2,950."),
+      pn: !pb ? "No cost sharing \u2014 no care used this year."
+          : "$283 deductible" + (ov?" + "+ov+" visits \u00d7 $20":"") + (erPaid?" + "+erPaid+" ER \u00d7 $50":"")
+            + (hosp&&er?" (one ER copay waived on admission)":"")
+            + (hosp?" \u2014 the hospital stay itself is covered in full":"")
+    };
+
+    ["pg","ph","pn"].forEach(function(k){
+      var pw=(yr[k]/max)*100, cw=(care[k]/max)*100;
+      var P=$(k+"P"), C=$(k+"C");
+      P.style.width=pw+"%"; C.style.left=pw+"%"; C.style.width=cw+"%";
+      $(k+"Pt").textContent = pw>11 ? money(yr[k]) : "";
+      $(k+"Ct").textContent = cw>11 ? money(care[k]) : "";
+      $(k+"S").innerHTML = (yr[k]? money(yr[k]+care[k]) : money(care[k])) + "<em>"+(yr[k]?"for the year":"care only")+"</em>";
+      $(k+"B").textContent = notes[k];
+    });
+  }
+
+  ["pg","ph","pn"].forEach(function(id){$(id).addEventListener("input",paint);});
+  ["ov","er"].forEach(function(id){$(id).addEventListener("input",paint);});
+  $("hosp").addEventListener("change",paint);
+  $("reset").addEventListener("click",function(){
+    ["pg","ph","pn"].forEach(function(id){$(id).value="";});
+    $("ov").value=8; $("er").value=1; $("hosp").checked=false;
+    paint(); $("pg").focus();
+  });
+  paint();
+})();
+</script>
+</body>
+</html>
